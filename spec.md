@@ -600,8 +600,11 @@ file or an array of strings where each string is a path to a valid JSON file.
 
 ### Paths
 
-Paths may be relative or absolute. If the path is relative then it is resolved
-relative to the file location of the schema document.
+The CLI resolves a relative input file path from the working directory.
+Each relative `$ref` is resolved from the directory of the file containing it,
+including when a fragment references another fragment. For example, in
+`schemas/user.json`, both `address.json` and `./address.json` refer to
+`schemas/address.json`. Absolute paths are used as given.
 
 Example:
 
@@ -631,6 +634,7 @@ Example:
   }
 
 }
+```
 
 ## User properties
 

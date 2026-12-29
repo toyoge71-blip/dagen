@@ -1,3 +1,4 @@
+import * as Path from 'path';
 import { must } from '@quenk/must';
 import { Object } from '@quenk/noni/lib/data/json';
 import {
@@ -8,6 +9,34 @@ import {
 } from '@quenk/noni/lib/control/monad/future';
 import { match } from '@quenk/noni/lib/control/match';
 import { Load, Create, resolve } from '../../../../src/schema/loader';
+import { FileSystemLoader } from '../../../../src/schema/loader/file-system';
+
+describe('FileSystemLoader', () => {
+    const base = Path.resolve('test/fixtures/data');
+    const loader = new FileSystemLoader(base);
+
+    it.each([
+        'input/address.json',
+        './input/address.json',
+        Path.join(base, 'input/address.json')
+    ])('resolves %s and its nested references', async ref => {
+        const address = await toPromise(resolve(loader, [])({ $ref: ref }));
+
+        expect(address).toMatchObject({
+            title: 'Address',
+            properties: { name: { type: '#name' } }
+        });
+    });
+
+    it('does not fall back to a file in the working directory', async () => {
+        await expect(
+            toPromise(loader.load('package.json'))
+        ).rejects.toMatchObject({
+            code: 'ENOENT',
+            path: Path.join(base, 'package.json')
+        });
+    });
+});
 
 class ALoader {
     load: Load = (s: string): Future<Object> =>

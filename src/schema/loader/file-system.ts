@@ -11,17 +11,10 @@ import { Load, Create, Loader } from './';
 export class FileSystemLoader implements Loader {
     constructor(public cwd: string) {}
 
-    load: Load = (path: string) =>
-        path[0] === '.'
-            ? readJSON(Path.resolve(this.cwd, path))
-            : readJSON(path);
+    load: Load = (path: string) => readJSON(Path.resolve(this.cwd, path));
 
     create: Create = (current: string) =>
-        new FileSystemLoader(
-            Path.isAbsolute(current)
-                ? Path.dirname(current)
-                : Path.resolve(this.cwd, Path.dirname(current))
-        );
+        new FileSystemLoader(Path.dirname(Path.resolve(this.cwd, current)));
 }
 
 const readJSON = (path: string): Future<Object> =>
